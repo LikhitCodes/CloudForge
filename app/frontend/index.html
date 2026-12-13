@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ISPF Mainframe Transaction System — Vite + Python</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge">z/OS</div>
+        <div>
+          <h1>Mainframe Transaction System <span class="muted">ISPF · Vite · Python</span></h1>
+          <div class="sys-pills">
+            <span class="pill">LPAR: <b>ZOS31</b></span>
+            <span class="pill">PANEL: <b id="hdr-panel">MTSMAIN</b></span>
+            <span class="pill">USER: <b>Z88098</b></span>
+            <span class="pill">BACKEND: <b id="hdr-storage" class="status-ok">CONNECTING...</b></span>
+            <span class="pill">LAST CC: <b id="hdr-maxcc" class="status-ok">0000</b></span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="view-tabs" aria-label="Workspace View Mode">
+        <button class="tab-btn active" data-view="dual">Split Workbench</button>
+        <button class="tab-btn" data-view="terminal">3270 Terminal</button>
+        <button class="tab-btn" data-view="pipeline">Pipeline Flow</button>
+        <button class="tab-btn" data-view="ispf-guide">ISPF Visual Guide</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="btn-run-master" class="btn btn-primary" title="Execute Option 19 - Submit Master Job">
+          ▶ Run Master Job (19)
+        </button>
+        <button id="btn-crt-toggle" class="btn btn-ghost" title="Toggle CRT Scanlines">
+          CRT: OFF
+        </button>
+        <button id="btn-reset-all" class="btn btn-ghost" title="Reset Datasets & Spool">
+          ↺ Reset
+        </button>
+      </div>
+    </header>
+
+    <main id="workspace" class="workspace mode-dual">
+      <!-- LEFT PANE: Vista TN3270 Emulator -->
+      <section id="pane-terminal" class="pane pane-terminal" aria-label="Vista TN3270 Emulator">
+        <div class="vista-window">
+          <div class="vista-titlebar">
+            <div class="vista-title-left">
+              <span class="vista-icon">3270</span>
+              <span>Vista TN3270 Session A — <span id="vista-session-label">MTSMAIN</span></span>
+            </div>
+            <div class="vista-window-controls" aria-hidden="true">
+              <span>─</span><span>□</span><span>×</span>
+            </div>
+          </div>
+
+          <div class="vista-menubar">
+            <span>File</span><span>Edit</span><span>Font</span><span>Transfer</span>
+            <span>Macro</span><span>Options</span><span>Window</span><span>Help</span>
+            <span class="vista-hint">Click any option or type &amp; press Enter</span>
+          </div>
+
+          <div class="vista-toolbar">
+            <button class="vtool" data-pf="1">F1 Help</button>
+            <button class="vtool" data-pf="2">F2 Split</button>
+            <button class="vtool" data-pf="3">F3 End</button>
+            <button class="vtool" data-pf="4">F4 Return</button>
+            <button class="vtool" data-pf="5">F5 Rfind</button>
+            <span class="vtool-sep"></span>
+            <button class="vtool" data-pf="7">F7 Up</button>
+            <button class="vtool" data-pf="8">F8 Down</button>
+            <button class="vtool" data-pf="9">F9 Swap</button>
+            <button class="vtool" data-pf="10">F10 Left</button>
+            <button class="vtool" data-pf="11">F11 Right</button>
+            <button class="vtool" data-pf="12">F12 Retrv</button>
+            <span class="vtool-sep"></span>
+            <button class="vtool vtool-accent" id="btn-quick-add">+ Add TXN (4)</button>
+          </div>
+
+          <div class="tn3270-bezel">
+            <div id="tn3270-screen" class="tn3270-screen" tabindex="0"></div>
+            <div class="tn3270-oia">
+              <span class="oia-left"><span class="oia-badge">4A</span> CONNECTED 3278-2-E</span>
+              <span id="oia-status" class="oia-mid">READY — TSO/ISPF SESSION Z88098</span>
+              <span id="oia-cursor" class="oia-right">Row 19 Col 014 | INS</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANE: Visual Pipeline + Inspector + JES2 Spool -->
+      <section id="pane-pipeline" class="pane pane-pipeline" aria-label="Visual Pipeline & Inspector">
+        <div class="pipeline-header">
+          <div>
+            <h2>End-to-End Batch &amp; Dataset Pipeline</h2>
+            <p class="subtext">Click any <strong>Job</strong> node to run/inspect JCL, or any <strong>Dataset</strong> node to inspect live VSAM/PS records.</p>
+          </div>
+          <div class="pipeline-controls">
+            <label class="speed-label">
+              Anim Speed:
+              <select id="sim-speed">
+                <option value="650">Normal (1x)</option>
+                <option value="300">Fast (2x)</option>
+                <option value="80">Turbo</option>
+              </select>
+            </label>
+            <div class="legend">
+              <span class="leg"><i class="dot dot-idle"></i>Idle</span>
+              <span class="leg"><i class="dot dot-run"></i>Executing</span>
+              <span class="leg"><i class="dot dot-ok"></i>Ready / CC=00</span>
+              <span class="leg"><i class="dot dot-stale"></i>Needs Re-run</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pipeline-canvas-wrap">
+          <div id="pipeline-canvas" class="pipeline-canvas">
+            <svg id="pipeline-svg" class="pipeline-svg" viewBox="0 0 1120 500" preserveAspectRatio="xMidYMid meet"></svg>
+            <div id="pipeline-nodes" class="pipeline-nodes"></div>
+          </div>
+        </div>
+
+        <div class="workbench-bottom">
+          <div class="panel-card inspector-card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span id="insp-badge" class="tag tag-ds">DATASET</span>
+                <h3 id="insp-title">Z88098.MTS.RAW.FEED</h3>
+              </div>
+              <div class="card-actions" id="insp-actions"></div>
+            </div>
+            <div id="insp-meta" class="insp-meta"></div>
+            <div id="insp-body" class="insp-body"></div>
+          </div>
+
+          <div class="panel-card spool-card">
+            <div class="card-head">
+              <div class="card-title-group">
+                <span class="tag tag-jes">SDSF ST</span>
+                <h3>JES2 Job Queue &amp; SYSOUT</h3>
+              </div>
+              <span id="spool-count" class="muted mono">0 JOBS</span>
+            </div>
+            <div class="spool-split">
+              <div id="spool-jobs" class="spool-jobs"></div>
+              <pre id="spool-log" class="spool-log">Select or submit a JCL job (Options 2, 5, 7, 10, 13, 19) to inspect JESMSGLG &amp; SYSOUT...</pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FULL TAB: ISPF Visual Guide -->
+      <section id="pane-ispf-guide" class="pane pane-guide hidden" aria-label="ISPF Visual Architecture Guide">
+        <div id="ispf-guide-root" class="guide-root"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
