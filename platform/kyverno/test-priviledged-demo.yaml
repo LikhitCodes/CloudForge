@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bad-pod
+  namespace: team-a
+spec:
+  containers:
+    - name: bad
+      image: registry.k8s.io/pause:3.9
+      securityContext:
+        privileged: true
