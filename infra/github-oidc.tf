@@ -40,7 +40,7 @@ resource "aws_iam_role" "github_ci" {
 data "aws_iam_policy_document" "github_ecr_push" {
   statement {
     actions   = ["ecr:GetAuthorizationToken"]
-    resources = ["*"] 
+    resources = ["*"]
   }
 
   statement {
