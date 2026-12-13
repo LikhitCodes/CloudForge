@@ -8,7 +8,7 @@ spec:
   source:
     repoURL: https://github.com/LikhitCodes/CloudForge.git
     targetRevision: main
-    path: platform/sample-app
+    path: platform/sampleApp
   destination:
     server: https://kubernetes.default.svc
     namespace: team-a
