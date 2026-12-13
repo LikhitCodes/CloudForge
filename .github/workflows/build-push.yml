@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      
+
       - name: Show OIDC claims (debug only)
         run: |
           python3 - <<'PY'
@@ -30,10 +30,6 @@ jobs:
           c = json.loads(base64.urlsafe_b64decode(p))
           print({k: c.get(k) for k in ("sub", "aud", "iss", "ref", "repository", "event_name")})
           PY
-
-      - name: Assume AWS role via OIDC
-        uses: aws-actions/configure-aws-credentials@v4
-        ...
 
       - name: Assume AWS role via OIDC
         uses: aws-actions/configure-aws-credentials@v4
