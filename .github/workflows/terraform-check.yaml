@@ -1,0 +1,45 @@
+name: terraform-check
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: fmt
+        run: terraform fmt -check -recursive
+        working-directory: infra
+
+      - name: init (no backend, no credentials needed)
+        run: terraform init -backend=false
+        working-directory: infra
+
+      - name: validate
+        run: terraform validate
+        working-directory: infra
+
+      # Full report: informational only
+      # public nodes, a public API endpoint, no KMS etc. 
+      - name: Checkov full report (non-blocking)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          framework: terraform
+          soft_fail: true
+
+      # Blocking gate: fail the build on one specific unacceptable thing
+      - name: Checkov gate (SSH open to the world)
+        uses: bridgecrewio/checkov-action@v12
+        with:
+          directory: infra
+          framework: terraform
+          check: CKV_AWS_24

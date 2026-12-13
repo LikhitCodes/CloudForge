@@ -22,3 +22,8 @@ variable "operator_cidr" {
   description = "IP allowed to access the cluster"
   type        = string
 }
+
+variable "github_repo" {
+  type        = string
+  description = "likhit/cloudforge"
+}
