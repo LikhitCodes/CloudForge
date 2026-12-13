@@ -41,6 +41,7 @@ class TransactionIn(BaseModel):
     merchant: str = Field(default="MANUAL ISPF ENTRY", max_length=40)
 
 
+@app.get("/health")
 @app.get("/api/health")
 def health():
     return {"status": "ok", "storage": "in-memory"}
