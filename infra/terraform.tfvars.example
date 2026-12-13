@@ -1,0 +1,2 @@
+kubernetes_version = "latest version"
+operator_cidr = "my ip /32 "
