@@ -38,7 +38,7 @@ resource "aws_eks_node_group" "main" {
   subnet_ids      = [aws_subnet.public_a.id, aws_subnet.public_b.id]
 
   ami_type       = "AL2023_x86_64_STANDARD"
-  instance_types = ["t3.medium"]
+  instance_types = ["t3.small"]
   disk_size      = 20
 
   scaling_config {
