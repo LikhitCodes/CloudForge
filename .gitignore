@@ -28,6 +28,7 @@ yarn-error.log*
 .env
 .env.local
 .env.*.local
+bootstrap.sh
 
 # OS & Editors
 .DS_Store
