@@ -16,7 +16,7 @@ spec:
         runAsUser: 10001
       containers:
         - name: app
-          image: 507730922191.dkr.ecr.ap-south-1.amazonaws.com/cloudforge-demo:bcc15429b27c4fd94298247750c57bba58ebc9ec
+          image: 507730922191.dkr.ecr.ap-south-1.amazonaws.com/cloudforge-demo:9731dc44efbe949bcfc664cf8f1290448772bd9a
           ports:
             - containerPort: 8080
           resources:
